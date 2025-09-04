@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+    <title>1D Dynamics Simulator</title>
+  </head>
+  <body>
+    <div style="text-align: center;">
+      <label for="equation">Enter f(x): dx/dt = </label>
+      <input id="equation" type="text" value="x * x">
+      <button onclick="applyEquation()">Apply</button>
+      <br><br>
+    </div>
+    <script>
+      let x = 0;
+      let isPlaying = false;
+      let dt = 0.01;
+      let scale = 100;
+      let centerX;
+      let userFunc;
+
+      function setup() {
+        createCanvas(800, 200).parent(document.body);
+        centerX = width / 2;
+        applyEquation();
+        createButton('Play').mousePressed(() => isPlaying = true).parent(document.body);
+        createButton('Pause').mousePressed(() => isPlaying = false).parent(document.body);
+        createButton('Reset').mousePressed(() => {
+          x = 0;
+          isPlaying = false;
+        }).parent(document.body);
+      }
+
+      function draw() {
+        background(255);
+        drawLine();
+        drawParticle();
+
+        if (isPlaying && userFunc) {
+          try {
+            let dxdt = userFunc(x);
+            x += dxdt * dt;
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      }
+
+      function drawLine() {
+        stroke(0);
+        line(0, height/2, width, height/2);
+        for (let i = -3; i <= 3; i++) {
+          let px = centerX + i * scale;
+          stroke(150);
+          line(px, height/2 - 10, px, height/2 + 10);
+          noStroke();
+          fill(0);
+          textAlign(CENTER);
+          text(i, px, height/2 + 25);
+        }
+      }
+
+      function drawParticle() {
+        fill(255, 0, 0);
+        noStroke();
+        let px = centerX + x * scale;
+        ellipse(px, height/2, 20, 20);
+      }
+
+      function mousePressed() {
+        if (!isPlaying && mouseY > height/2 - 20 && mouseY < height/2 + 20) {
+          x = (mouseX - centerX) / scale;
+        }
+      }
+
+      function applyEquation() {
+        let input = document.getElementById('equation').value;
+        try {
+          userFunc = new Function('x', 'return ' + input + ';');
+        } catch (e) {
+          alert("Invalid equation: " + e.message);
+        }
+      }
+    </script>
+  </body>
+</html>
